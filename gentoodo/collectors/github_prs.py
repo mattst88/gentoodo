@@ -21,7 +21,7 @@ query($owner: String!, $name: String!, $cursor: String) {
   repository(owner: $owner, name: $name) {
     pullRequests(states: OPEN, first: 50, after: $cursor) {
       pageInfo { hasNextPage endCursor }
-      nodes { number title url files(first: 100) { nodes { path changeType } } }
+      nodes { number title url isDraft files(first: 100) { nodes { path changeType } } }
     }
   }
 }
@@ -64,6 +64,7 @@ class GitHubPRsCollector(PullRequestsCollector):
                             [f["path"] for f in pr["files"]["nodes"]
                              if f["changeType"] in ADDED])
                 for pr in page["nodes"]
+                if not pr["isDraft"]
             ]
             if not page["pageInfo"]["hasNextPage"]:
                 return prs
